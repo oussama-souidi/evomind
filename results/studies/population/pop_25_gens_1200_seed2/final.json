@@ -1,0 +1,9 @@
+{
+  "test_acc": 0.925,
+  "val_acc": 0.9527777777777777,
+  "train_acc": 1.0,
+  "total_compute": 32336925,
+  "time_s": 9.97038889099997,
+  "steps": 1200,
+  "n_params": 1210
+}

@@ -1,0 +1,11 @@
+{
+  "method": "backprop",
+  "split_seed": 0,
+  "epochs": 50,
+  "lr": 0.001,
+  "batch_size": 32,
+  "patience": 10,
+  "seed": 1,
+  "study": "compare",
+  "variant": "Backpropagation"
+}

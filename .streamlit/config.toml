@@ -1,0 +1,12 @@
+# Design: adapted from artcraft-design.md (near-black stage, white Inter type, hairline borders, almost no colour).
+[theme]
+base = "dark"
+# The spec's single accent (its scrollbar line). Streamlit draws a white tick on this, so it can't be off-white.
+primaryColor = "#ff5b3a"
+backgroundColor = "#0b0b0c"
+secondaryBackgroundColor = "#121316"
+textColor = "#ffffff"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

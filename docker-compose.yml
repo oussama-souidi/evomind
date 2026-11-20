@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    image: evomind-ai
+    # Mount the project so code edits and results/ are live without rebuilding.
+    volumes:
+      - .:/app
+    ports:
+      - "8501:8501"

@@ -1,0 +1,16 @@
+{
+  "method": "ga",
+  "split_seed": 0,
+  "pop_size": 100,
+  "generations": 300,
+  "tournament_size": 3,
+  "n_elite": 2,
+  "crossover": "neuron",
+  "crossover_prob": 0.3,
+  "mutation_rate": 0.05,
+  "sigma_start": 0.1,
+  "sigma_end": 0.01,
+  "seed": 1,
+  "study": "crossover_prob",
+  "variant": "p_cx=0.3"
+}

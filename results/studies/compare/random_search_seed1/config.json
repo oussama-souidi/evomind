@@ -1,0 +1,9 @@
+{
+  "method": "random",
+  "split_seed": 0,
+  "pop_size": 100,
+  "generations": 300,
+  "seed": 1,
+  "study": "compare",
+  "variant": "Random search"
+}
