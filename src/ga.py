@@ -74,8 +74,11 @@ def sigma_at(cfg: GAConfig, gen: int) -> float:
     return cfg.sigma_start * (cfg.sigma_end / cfg.sigma_start) ** t
 
 
-def run_ga(cfg: GAConfig, s: Splits, callback=None) -> tuple[list[dict], np.ndarray]:
-    """Returns the per-generation history and the individual with the best validation accuracy seen."""
+def run_ga(cfg: GAConfig, s: Splits, callback=None, watch=None) -> tuple[list[dict], np.ndarray]:
+    """Returns the per-generation history and the individual with the best validation accuracy seen.
+
+    watch(gen, pop, loss), if given, sees the whole population each generation (used by the dashboard's inside view).
+    """
     rng = np.random.default_rng(cfg.seed)
     X, y = torch.from_numpy(s.X_train), torch.from_numpy(s.y_train)
     Xv, yv = torch.from_numpy(s.X_val), torch.from_numpy(s.y_val)
@@ -107,4 +110,6 @@ def run_ga(cfg: GAConfig, s: Splits, callback=None) -> tuple[list[dict], np.ndar
         history.append(row)
         if callback:
             callback(row)
+        if watch:
+            watch(gen, pop, loss)
     return history, best_vec

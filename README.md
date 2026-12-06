@@ -12,8 +12,8 @@ How does a **hand-written Genetic Algorithm** compare with **backpropagation** w
 Requires Docker Desktop.
 
 ```bash
-docker compose build          # once, or after changing requirements.txt / Dockerfile
-docker compose up             # dashboard at http://localhost:8501
+docker compose build          # once, or after changing requirements.txt, the Dockerfile or frontend/
+docker compose up             # dashboard at http://localhost:8501 (after editing dashboard/server.py: docker compose restart app)
 ```
 
 Command line (the project folder is mounted, so outputs land in `results/` on your machine):
@@ -32,15 +32,27 @@ Run `python -m src.run_experiment ga --help` to list every setting.
 
 ## Dashboard
 
-Sidebar pages, each with its own URL (`/run`, `/compare`, `/studies?study=crossover`, `/runs`). The design is adapted from `../artcraft-design.md`: a near-black stage, white Inter type, hairline borders, and a pointer-reactive dot-field hero. Colour is used only for chart data (`.streamlit/config.toml`, CSS in `dashboard/app.py`).
+A React (Vite) single-page app in `frontend/`, served by a small standard-library Python server (`dashboard/server.py`) that also exposes a JSON API and streams live training. `docker compose build` compiles the frontend in a Node stage, so only Docker is needed. Fonts are bundled, so it works offline. Pages have their own URLs: `#/run`, `#/inside`, `#/compare`, `#/studies/crossover`, `#/runs`.
+
+Design: set like a research paper. White page, Source Serif 4 headings and Source Sans 3 text (bundled, so it works offline), numbered figures with captions, and the menu at the top. Every page shows its main content on the first screen. One colour per method, used everywhere: black for backprop, red for the GA, grey (dashed) for random search.
 
 | Page | What it shows |
 |---|---|
-| Overview | Headline results, dataset, network, sample digits, how each GA step works |
-| Run experiment | Settings on the left (advanced ones folded away, limits enforced per field). A progress bar plus live loss and validation-accuracy charts on the right. Then the final metrics and predictions on test digits |
-| GA vs backprop | The main comparison: table, test accuracy ± std, validation accuracy vs compute |
-| GA studies | One-variable-at-a-time studies, each with the same views |
-| Saved runs | Every single run in `results/runs`, its settings and curves, CSV export |
+| Overview | The question, the three results, the 15 comparison runs (accuracy vs compute) and sample digits on the first screen. Then the four GA steps, an interactive 64 → 16 → 10 network and the data split |
+| Run experiment | Method, settings (steppers, help, bounds, advanced settings folded away), save toggle. Before a run, the reference runs for comparison. During it, progress, readouts and live accuracy/loss curves. Then the result and the network's answers on 30 test digits. The run can be stopped |
+| Inside | The GA from the inside, with real weights and the real operators from `src/ga.py`. Each hidden neuron's 64 input weights are drawn on the 8×8 pixel grid. A slider moves through the generations and shows the best network's answers on 30 test digits and its accuracy per digit, next to the same network trained by backprop. One real crossover between two tournament-selected parents, each child neuron labelled A or B. Then that child's mutation, weight by weight |
+| GA vs backprop | Headline figures, validation accuracy vs compute for every run, test accuracy ± std, a table and a CSV export |
+| GA studies | One-variable-at-a-time studies with the same views. An incomplete study can be run from the page |
+| Saved runs | Every run in `results/runs`, newest first. Shows its settings and curves, with a CSV export |
+
+Frontend development (hot reload; the API stays in Docker):
+
+```bash
+docker compose up -d
+cd frontend && npm install && npm run dev      # http://localhost:5173, /api is proxied to :8501
+```
+
+API: `GET /api/meta`, `GET /api/inside?seed=&crossover=&gen=`, `GET /api/studies/<name>`, `POST /api/studies/<name>/run`, `GET /api/runs`, `GET /api/runs/<name>`, `POST /api/train` (server-sent events: `start`, `progress`, `done`, `error`).
 
 ## How the GA works
 
@@ -106,8 +118,9 @@ src/random_search.py   random-search baseline
 src/backprop.py        Adam + early-stopping baseline
 src/run_experiment.py  run one method/config, save results, CLI
 src/study.py           comparison + one-variable studies (5 seeds each)
-dashboard/app.py       Streamlit dashboard
-tests/                 27 tests: data, vector round trip, batched forward, GA operators, elitism, saving, dashboard
+dashboard/server.py    API + live training stream + static frontend (standard library only)
+frontend/              React + Vite dashboard (pages/, components/, lib/)
+tests/                 37 tests: data, vector round trip, batched forward, GA operators, elitism, saving, API, live training, inside view
 results/runs/          single runs: <method>_<timestamp>_seed<k>/{config.json, history.csv, final.json}
 results/studies/       study runs: <study>/<variant>_seed<k>/  (re-running a study overwrites)
 ```
