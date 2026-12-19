@@ -8,7 +8,8 @@ const GENS = [5, 10, 20, 40, 70, 100, 150, 200];
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function rgb(v) {
-  const h = getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace("#", "");
+  let h = getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace("#", "");
+  if (h.length === 3) h = [...h].map((c) => c + c).join(""); // the CSS minifier shortens #ffffff to #fff
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
 }
 const maxAbs = (...arrs) => Math.max(1e-9, ...arrs.flat(2).map(Math.abs));
@@ -160,7 +161,7 @@ function Timeline({ d }) {
         <div className="panel">
           <h3 className="panel-title">Précision par chiffre (validation)</h3>
           <PerClass values={snap.per_class} ghost={d.backprop_behaviour.per_class} />
-          <p className="panel-note">Barres rouges : le meilleur réseau génétique à la génération {snap.gen}. Trait noir : la rétropropagation sur le même réseau. Au début, le réseau répond presque toujours le même chiffre ; certains chiffres s'apprennent bien plus tard que d'autres.</p>
+          <p className="panel-note">Barres rouges : le meilleur réseau génétique à la génération {snap.gen}. Trait noir : la rétropropagation sur le même réseau. Au début, ses réponses se concentrent sur quelques chiffres ; certains chiffres s'apprennent bien plus tard que d'autres.</p>
         </div>
       </div>
       <h3 className="panel-title" style={{ marginTop: 40 }}>Et dans les poids ?</h3>
